@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodTunes - AI Emotion Music Player</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+        }
+
+        .header p {
+            color: #aaa;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .upload-section {
+            background: rgba(255,255,255,0.05);
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: #f093fb;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .upload-section h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #f093fb;
+        }
+
+        .upload-section p {
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+
+        input[type="file"] { display: none; }
+
+        .upload-label {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 12px 35px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .upload-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+
+        .preview-img {
+            max-width: 150px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid #f093fb;
+            display: none;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+
+        .result-section {
+            margin-top: 40px;
+        }
+
+        .emotion-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .emotion-badge {
+            display: inline-block;
+            font-size: 2.5em;
+            font-weight: bold;
+            padding: 10px 30px;
+            border-radius: 50px;
+            margin: 15px 0;
+        }
+
+        .emotion-message {
+            font-size: 1.1em;
+            color: #ddd;
+            margin: 10px 0;
+        }
+
+        .uploaded-img {
+            max-width: 200px;
+            border-radius: 15px;
+            border: 3px solid #f093fb;
+            margin-bottom: 20px;
+        }
+
+        .music-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .music-card h3 {
+            color: #f093fb;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+        }
+
+        .song-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .song-item:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+
+        .song-title {
+            font-size: 1em;
+            color: white;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .error-box {
+            background: rgba(255, 69, 0, 0.2);
+            border: 1px solid #FF4500;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            color: #FF4500;
+        }
+
+        .emotion-bars {
+            margin-top: 20px;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .bar-label {
+            width: 80px;
+            font-size: 0.85em;
+            color: #aaa;
+            text-transform: capitalize;
+        }
+
+        .bar-track {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .bar-value {
+            width: 45px;
+            font-size: 0.85em;
+            color: #aaa;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🎵 MoodTunes</h1>
+    <p>AI detects your emotion and plays the perfect music for you</p>
+</div>
+
+<div class="container">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="upload-section">
+            <h2>Upload Your Photo</h2>
+            <p>We'll detect your emotion and recommend the perfect music 🎶</p>
+            <label class="upload-label" for="image">📷 Choose Photo</label>
+            <input type="file" id="image" name="image" accept="image/*" onchange="previewImage(this)">
+            <br>
+            <img id="preview" class="preview-img" src="" alt="Preview">
+        </div>
+        <button type="submit" class="submit-btn">🎵 Detect My Mood & Play Music</button>
+    </form>
+
+    {% if error %}
+    <div class="error-box">⚠️ {{ error }}</div>
+    {% endif %}
+
+    {% if emotion %}
+    <div class="result-section">
+        <div class="emotion-card">
+            {% if image_url %}
+            <img src="{{ image_url }}" class="uploaded-img" alt="Your photo">
+            {% endif %}
+
+            <div class="emotion-badge" style="background-color: {{ emotion_color }}33; color: {{ emotion_color }}; border: 2px solid {{ emotion_color }};">
+                {{ emotion }}
+            </div>
+
+            <p class="emotion-message">{{ emotion_message }}</p>
+
+            {% if emotion_scores %}
+            <div class="emotion-bars">
+                {% for emotion_name, score in emotion_scores.items %}
+                <div class="bar-item">
+                    <span class="bar-label">{{ emotion_name }}</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ score }}%"></div>
+                    </div>
+                    <span class="bar-value">{{ score }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="music-card">
+            <h3>🎵 Recommended Songs for your {{ emotion }} mood</h3>
+            {% for song in all_songs %}
+            <div class="song-item">
+                <span class="song-title">{{ song.emoji }} {{ song.title }}</span>
+                <a href="{{ song.url }}" target="_blank" class="play-btn">▶ Play</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('preview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+
+</body>
+</html>
